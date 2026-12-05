@@ -9,11 +9,26 @@ app.use(express.static("public"));
 
 const voice = JSON.parse(fs.readFileSync("voice.json", "utf-8"));
 const MAX_RUNS_PER_DAY = Number(process.env.MAX_RUNS_PER_DAY || 5);
+const RUN_LIMIT_MS = 8 * 60 * 1000; // a run is stopped after 8 minutes, so the lock always releases
 
 const jobs = new Map();
 let busy = false;
+let busySince = 0;
 let day = new Date().toISOString().slice(0, 10);
 let runsToday = 0;
+
+// stop waiting for a run that takes too long
+function withLimit(promise, ms) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const e = new Error("This run took too long and was stopped. Please try again.");
+      e.status = 504;
+      reject(e);
+    }, ms);
+  });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
 
 app.get("/health", (req, res) => res.send("ok"));
 
@@ -35,6 +50,7 @@ function friendly(err) {
     return "Live runs are not available from this server's location right now. Please try 'Watch a demo run'.";
   if (err.daily) return err.message;
   if (err.status === 503) return "Google's AI service is busy right now. Please try again in a minute.";
+  if (err.status === 504) return err.message;
   if (err.status === 429) return "The free AI limit was reached for now. Please try again later.";
   return msg.slice(0, 200) || "Something went wrong";
 }
@@ -53,15 +69,25 @@ app.post("/api/generate", (req, res) => {
       error: `Today's live runs are used up (${MAX_RUNS_PER_DAY} per day keeps this free). Try "Watch a demo run", or come back tomorrow.`,
     });
   }
-  if (busy) return res.status(429).json({ error: "The press is busy with another run. Please try again in a minute." });
+
+  // safety: if a lock is older than the run limit plus a minute, it is stuck, so release it
+  if (busy && Date.now() - busySince > RUN_LIMIT_MS + 60 * 1000) busy = false;
+
+  if (busy) {
+    const secs = Math.round((Date.now() - busySince) / 1000);
+    return res.status(429).json({
+      error: `The press is busy with another run (started ${secs} seconds ago). A run takes about 5 minutes, so please try again shortly.`,
+    });
+  }
 
   busy = true;
+  busySince = Date.now();
   runsToday++;
   const id = crypto.randomUUID();
   const job = { status: "running", stage: 0 };
   jobs.set(id, job);
 
-  runPipeline(blog, voice, (s) => { job.stage = s; })
+  withLimit(runPipeline(blog, voice, (s) => { job.stage = s; }), RUN_LIMIT_MS)
     .then((result) => {
       job.status = "done";
       job.result = result;
