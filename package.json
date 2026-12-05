@@ -1,0 +1,21 @@
+{
+  "name": "pressroom",
+  "version": "1.0.0",
+  "description": "Turns one blog post into ten platform-ready social posts in the author's voice, with every claim checked against the source.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["ai-agent", "content-repurposing", "gemini", "express"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}

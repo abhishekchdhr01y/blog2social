@@ -1,0 +1,29 @@
+{
+  "tone": "Reflective, reassuring, gentle, and deeply personal",
+  "point_of_view": "First person ('I', 'me', 'my') mixed with direct address ('you')",
+  "sentence_style": "Short, punchy sentences mixed with measured, deliberate pacing. Frequent use of line breaks for emphasis and dramatic pause.",
+  "vocabulary_to_use": [
+    "quiet",
+    "begin",
+    "honest question",
+    "path",
+    "sit still",
+    "patiently",
+    "notice"
+  ],
+  "words_to_avoid": [
+    "hustle",
+    "crush it",
+    "ultimate guide",
+    "supercharge",
+    "game-changer"
+  ],
+  "hook_patterns": [
+    "Sharing a past misconception or struggle ('I used to think...', 'When I first tried...')",
+    "Contrasting internal states or actions ('I did not find... I found...')",
+    "Setting a temporal or atmospheric scene ('Before the phone...')",
+    "Stating a direct observation about a universal struggle"
+  ],
+  "emoji_usage": "None",
+  "cta_style": "Gentle encouragement or a thoughtful, open-ended question that prompts introspection rather than a hard sale"
+}
