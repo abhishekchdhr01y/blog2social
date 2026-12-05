@@ -30,10 +30,13 @@ app.get("/api/blog", (req, res) => {
 });
 
 function friendly(err) {
+  const msg = String(err.message || "");
+  if (msg.includes("location is not supported"))
+    return "Live runs are not available from this server's location right now. Please try 'Watch a demo run'.";
   if (err.daily) return err.message;
   if (err.status === 503) return "Google's AI service is busy right now. Please try again in a minute.";
   if (err.status === 429) return "The free AI limit was reached for now. Please try again later.";
-  return String(err.message || "Something went wrong").slice(0, 200);
+  return msg.slice(0, 200) || "Something went wrong";
 }
 
 // Start a run: returns a job id immediately
